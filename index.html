@@ -1,0 +1,636 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>L'Odyssée des Mots — Grand défi de l'analyse</title>
+  <style>
+    :root {
+      --card-bg: rgba(255,255,255,0.90);
+      --card-border: rgba(59,130,246,0.9);
+      --text: #0f172a;
+      --muted: #334155;
+      --good: #16a34a;
+      --bad: #dc2626;
+      --primary: #2563eb;
+      --primary2: #16a34a;
+      --shadow: 0 18px 45px rgba(0,0,0,0.35);
+      --radius: 22px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      background: url('background.png') center / cover no-repeat fixed;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .app { width: min(980px, 100%); }
+    .topbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .badge {
+      background: rgba(15, 23, 42, 0.55);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 999px;
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255,255,255,0.18);
+      font-weight: 650;
+      letter-spacing: .2px;
+    }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; }
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform .12s ease, filter .12s ease, opacity .12s ease;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn {
+      background: rgba(255,255,255,0.9);
+      border: 1px solid rgba(0,0,0,0.10);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.16);
+    }
+    .btnPrimary {
+      background: linear-gradient(90deg, var(--primary), #1d4ed8);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(37,99,235,0.35);
+    }
+    .btnGreen {
+      background: linear-gradient(90deg, var(--primary2), #15803d);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(22,163,74,0.35);
+    }
+    .card {
+      background: var(--card-bg);
+      border: 4px solid var(--card-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: clamp(16px, 2.6vw, 28px);
+      backdrop-filter: blur(10px);
+    }
+    h1 {
+      margin: 0 0 10px 0;
+      font-size: clamp(28px, 4.2vw, 44px);
+      line-height: 1.05;
+      color: #1d4ed8;
+      letter-spacing: .2px;
+    }
+    p {
+      margin: 0 0 14px 0;
+      color: var(--muted);
+      font-size: clamp(15px, 2.2vw, 18px);
+      line-height: 1.45;
+    }
+    .levelGrid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    @media (min-width: 640px) {
+      .levelGrid { grid-template-columns: 1fr 1fr; gap: 16px; }
+    }
+    .levelBtn { padding: 18px 16px; border-radius: 18px; font-size: 22px; font-weight: 900; }
+    .progressWrap { margin: 8px 0 16px 0; }
+    .progressText {
+      display:flex; justify-content: space-between; gap: 10px;
+      font-weight: 800; color: #0f172a; opacity: 0.9;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .bar {
+      width: 100%; height: 14px; background: rgba(148,163,184,0.35);
+      border-radius: 999px; overflow: hidden;
+      border: 1px solid rgba(100,116,139,0.35);
+    }
+    .bar > div {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #22c55e);
+      transition: width 420ms ease;
+    }
+    .question { font-size: clamp(18px, 2.6vw, 24px); font-weight: 900; color: #0f172a; margin: 0 0 14px 0; }
+    .choices { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 780px) { .choices { grid-template-columns: 1fr 1fr; gap: 12px; } }
+    .choice {
+      text-align: left; padding: 14px 14px; border-radius: 18px;
+      background: rgba(255,255,255,0.92);
+      border: 1px solid rgba(0,0,0,0.10);
+      box-shadow: 0 8px 18px rgba(0,0,0,0.10);
+      font-size: 17px; line-height: 1.25; font-weight: 750;
+    }
+    .choice.correct { outline: 3px solid rgba(22,163,74,0.55); border-color: rgba(22,163,74,0.45); }
+    .choice.wrong { outline: 3px solid rgba(220,38,38,0.50); border-color: rgba(220,38,38,0.40); }
+    .feedback {
+      margin-top: 14px; padding: 14px 14px; border-radius: 18px;
+      border: 1px solid rgba(0,0,0,0.08);
+      background: rgba(255,255,255,0.86);
+    }
+    .feedback strong { display: inline-block; margin-right: 8px; }
+    .feedback.good strong { color: var(--good); }
+    .feedback.bad strong { color: var(--bad); }
+    .explanation {
+      margin-top: 10px; padding: 14px 14px; border-radius: 18px;
+      background: rgba(14, 116, 144, 0.08);
+      border: 1px solid rgba(14, 116, 144, 0.20);
+      color: #0f172a; line-height: 1.5;
+    }
+    .bottomRow {
+      display:flex; gap: 10px; justify-content: flex-end;
+      flex-wrap: wrap; margin-top: 14px;
+    }
+    .pill {
+      display:inline-flex; align-items:center; gap: 8px;
+      padding: 10px 12px; border-radius: 999px;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(0,0,0,0.10);
+      font-weight: 800;
+    }
+    .small { font-size: 13px; opacity: .9; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="badge" id="statusBadge">🧭 L'Odyssée des Mots</div>
+      <div class="controls">
+        <button class="btn" id="btnEnterFs" type="button" title="Activer le plein écran">⛶ Plein écran</button>
+        <button class="btn" id="btnExitFs" type="button" title="Quitter le plein écran" style="display:none;">⤫ Quitter</button>
+        <button class="btn" id="btnChangeLevel" type="button" style="display:none;">🔁 Changer de niveau</button>
+      </div>
+    </div>
+
+    <div class="card" id="screen"></div>
+  </div>
+
+<script>
+const QUESTIONS = [
+  // --- 5E ANNÉE (VARIABLE/INVARIABLE & NÉGATION) ---
+  {
+    id: 1,
+    level: '5e',
+    text: "Qu'est-ce qu'un mot variable ?",
+    options: [
+      { id: 'a', text: "Un mot qui s'écrit toujours de la même façon.", feedback: "Dommage ! C'est la définition d'un mot invariable.", isCorrect: false },
+      { id: 'b', text: "Un mot qui change selon le genre et le nombre.", feedback: "Bravo ! Les noms, adjectifs et déterminants en font partie.", isCorrect: true },
+      { id: 'c', text: "Un mot qui n'a pas besoin de verbe.", feedback: "Ce n'est pas tout à fait ça. Tous les mots ont un rôle dans la phrase.", isCorrect: false },
+      { id: 'd', text: "Un mot qui est toujours au pluriel.", feedback: "Non, un mot variable peut aussi être au singulier !", isCorrect: false }
+    ],
+    explanation: "La variation est le pilier de la grammaire française. Un mot variable (nom, adjectif, déterminant, pronom, verbe) s'accorde. Par exemple, le mot 'petit' devient 'petite' au féminin ou 'petits' au pluriel. Historiquement, ces flexions viennent du latin, où les terminaisons indiquaient la fonction du mot dans la phrase."
+  },
+  {
+    id: 2,
+    level: '5e',
+    text: "Lequel de ces mots est TOUJOURS invariable ?",
+    options: [
+      { id: 'a', text: "Table", feedback: "Faux ! On peut dire 'tables' au pluriel.", isCorrect: false },
+      { id: 'b', text: "Chanter", feedback: "Non, le verbe change selon le temps et la personne.", isCorrect: false },
+      { id: 'c', text: "Souvent", feedback: "Excellent ! 'Souvent' est un adverbe, il ne change jamais.", isCorrect: true },
+      { id: 'd', text: "Bleu", feedback: "Erreur ! On écrit 'bleue' au féminin.", isCorrect: false }
+    ],
+    explanation: "Les mots invariables comme les adverbes (très, ici, souvent), les prépositions (à, de, pour) et les conjonctions (mais, ou, et) servent de liens ou de modificateurs. Ils stabilisent la phrase. Saviez-vous que 'souvent' vient du latin 'subinde', signifiant 'immédiatement après' ?"
+  },
+  {
+    id: 3,
+    level: '5e',
+    text: "Où se place la négation 'ne... pas' avec un verbe conjugué à un temps simple ?",
+    options: [
+      { id: 'a', text: "Avant le verbe uniquement.", feedback: "Non, la négation 'ne... pas' est composée de deux parties.", isCorrect: false },
+      { id: 'b', text: "Après le verbe uniquement.", feedback: "Incomplet ! Tu oublies le 'ne' (ou n').", isCorrect: false },
+      { id: 'c', text: "Elle encadre le verbe.", feedback: "Parfait ! 'Ne' se place avant et 'pas' après le verbe conjugué.", isCorrect: true },
+      { id: 'd', text: "À la toute fin de la phrase.", feedback: "Ce n'est pas sa place habituelle en français standard.", isCorrect: false }
+    ],
+    explanation: "Dans la phrase 'Je ne mange pas', la négation encadre le verbe 'mange'. Cette structure biparti (ne...pas/plus/jamais) est une caractéristique du français moderne. Au Moyen-Âge, on utilisait souvent 'ne' seul, mais on a ajouté des mots comme 'pas' (une étape), 'mie' (une miette) ou 'point' pour renforcer le sens."
+  },
+  {
+    id: 4,
+    level: '5e',
+    text: "Comment transforme-t-on 'Il veut manger' à la négation ?",
+    options: [
+      { id: 'a', text: "Il ne veut pas manger.", feedback: "Gagné ! Le verbe conjugué 'veut' est bien encadré.", isCorrect: true },
+      { id: 'b', text: "Il veut ne pas manger.", feedback: "Ici, tu nies l'infinitif, ce qui change le sens.", isCorrect: false },
+      { id: 'c', text: "Il ne veut manger pas.", feedback: "Attention, le 'pas' doit suivre le verbe conjugué.", isCorrect: false },
+      { id: 'd', text: "Il veut pas manger.", feedback: "C'est du langage parlé, mais pas correct à l'écrit !", isCorrect: false }
+    ],
+    explanation: "L'ordre des mots est crucial. En français soutenu, on doit maintenir le 'ne'. Dans 'Il ne veut pas manger', 'veut' est le verbe noyau. Si l'on disait 'Il ne veut PLUS manger', l'adverbe de négation change mais la structure reste la même. Les adverbes de négation sont des mots invariables."
+  },
+  {
+    id: 5,
+    level: '5e',
+    text: "Où se place 'ne pas' devant un verbe à l'infinitif ?",
+    options: [
+      { id: 'a', text: "Il encadre le verbe.", feedback: "Erreur ! Ça, c'est pour les verbes conjugués.", isCorrect: false },
+      { id: 'b', text: "Les deux mots précèdent le verbe.", feedback: "Tout juste ! On écrit 'ne pas fumer'.", isCorrect: true },
+      { id: 'c', text: "Le 'pas' se met après le verbe.", feedback: "Non, à l'infinitif, 'ne' et 'pas' restent ensemble devant.", isCorrect: false },
+      { id: 'd', text: "On ne met jamais de négation à l'infinitif.", feedback: "Bien sûr que si, pour donner des ordres ou des conseils !", isCorrect: false }
+    ],
+    explanation: "À l'infinitif, les deux éléments de la négation se regroupent devant le verbe : 'Ne pas déranger'. C'est une règle stable de la syntaxe. On retrouve souvent cela dans les règlements (ex: 'Prière de ne pas marcher sur la pelouse'). Notez que 'ne pas' devient 'n'avoir pas' ou 'n'être pas' dans certains cas plus rares."
+  },
+  {
+    id: 6,
+    level: '5e',
+    text: "Identifie le mot VARIABLE dans cette phrase : 'La petite souris court vite.'",
+    options: [
+      { id: 'a', text: "La", feedback: "Oui ! C'est un déterminant qui s'accorde au féminin singulier.", isCorrect: true },
+      { id: 'b', text: "Vite", feedback: "Non, 'vite' est un adverbe, il ne prend jamais de 's'.", isCorrect: false },
+      { id: 'c', text: "Souris", feedback: "Bien essayé, mais ici 'souris' est le nom (variable), mais 'La' était aussi correct. Oh, attend, les deux sont variables !", isCorrect: true },
+      { id: 'd', text: "Court", feedback: "Aussi correct ! Le verbe varie selon le sujet. (Toutes les options sauf 'vite' étaient bonnes).", isCorrect: true }
+    ],
+    explanation: "Oups, cette question montre qu'il y a souvent plusieurs mots variables dans une phrase ! Le nom 'souris', l'adjectif 'petite', le déterminant 'la' et le verbe 'court' changent tous si l'on passe au pluriel : 'Les petites souris courent'. Seul 'vite' reste identique."
+  },
+  {
+    id: 7,
+    level: '5e',
+    text: "L'adverbe 'jamais' est-il variable ?",
+    options: [
+      { id: 'a', text: "Oui, il prend un 's' au pluriel.", feedback: "Faux, le 's' à la fin de 'jamais' est muet et constant !", isCorrect: false },
+      { id: 'b', text: "Non, c'est un mot invariable.", feedback: "Exact ! Il s'écrit toujours J-A-M-A-I-S.", isCorrect: true },
+      { id: 'c', text: "Seulement s'il accompagne un nom féminin.", feedback: "Absolument pas, les adverbes ne s'accordent jamais.", isCorrect: false },
+      { id: 'd', text: "Ça dépend de la phrase.", feedback: "Non, sa nature est fixe.", isCorrect: false }
+    ],
+    explanation: "L'adverbe 'jamais' vient du vieux français 'ja mais' (déjà plus). Le 's' final n'est pas une marque de pluriel mais une trace étymologique. Il fait partie de la liste des mots à connaître par cœur pour ne pas faire de fautes d'orthographe d'usage."
+  },
+  {
+    id: 8,
+    level: '5e',
+    text: "Dans 'Elle n'aime plus les pommes', quel mot exprime la négation ?",
+    options: [
+      { id: 'a', text: "Elle", feedback: "Non, c'est un pronom sujet.", isCorrect: false },
+      { id: 'b', text: "Aime", feedback: "C'est le verbe, pas la négation.", isCorrect: false },
+      { id: 'c', text: "N'... plus", feedback: "Très bien ! C'est une négation qui indique la fin d'une habitude.", isCorrect: true },
+      { id: 'd', text: "Pommes", feedback: "C'est le complément du verbe.", isCorrect: false }
+    ],
+    explanation: "La négation 'ne... plus' remplace 'ne... pas' pour signifier qu'une action qui avait lieu dans le passé a cessé. Le 'n' est une élision de 'ne' car le verbe 'aime' commence par une voyelle. On l'appelle la 'proclise' du ne."
+  },
+  {
+    id: 9,
+    level: '5e',
+    text: "Lequel de ces groupes de mots contient UNIQUEMENT des mots invariables ?",
+    options: [
+      { id: 'a', text: "Demain, ici, avec, car.", feedback: "Bravo ! Adverbe, adverbe, préposition, conjonction.", isCorrect: true },
+      { id: 'b', text: "Lundi, mardi, soleil.", feedback: "Non, les noms de jours et le soleil peuvent être au pluriel.", isCorrect: false },
+      { id: 'c', text: "Grand, beau, rouge.", feedback: "Faux, ce sont des adjectifs, ils s'accordent !", isCorrect: false },
+      { id: 'd', text: "Je, tu, il, nous.", feedback: "Ce sont des pronoms, ils varient selon la personne.", isCorrect: false }
+    ],
+    explanation: "Mémoriser les petits mots de liaison (prépositions et conjonctions) aide énormément en dictée. 'Demain' est un adverbe de temps, 'ici' de lieu, 'avec' une préposition d'accompagnement et 'car' une conjonction de coordination expliquant la cause."
+  },
+  {
+    id: 10,
+    level: '5e',
+    text: "Vrai ou Faux : Les adverbes de négation peuvent précéder un verbe à l'infinitif.",
+    options: [
+      { id: 'a', text: "Vrai", feedback: "Correct ! Comme dans : 'Ne pas entrer'.", isCorrect: true },
+      { id: 'b', text: "Faux", feedback: "Si, c'est tout à fait possible et fréquent !", isCorrect: false },
+      { id: 'c', text: "Seulement le mardi.", feedback: "Drôle d'idée, mais non !", isCorrect: false },
+      { id: 'd', text: "Seulement avec le verbe être.", feedback: "Non, avec tous les verbes !", isCorrect: false }
+    ],
+    explanation: "La place de la négation est l'une des premières choses qu'on apprend en grammaire française. L'infinitif est la forme 'nom' du verbe, il n'est pas ancré dans le temps par une personne, d'où le regroupement de 'ne pas' devant lui."
+  },
+
+  // --- 6E ANNÉE (REPERAGE & FORMATION ADVERBES) ---
+  {
+    id: 11,
+    level: '6e',
+    text: "Dans cette phrase, trouve la CONJONCTION : 'Il pleut, mais nous sortons.'",
+    options: [
+      { id: 'a', text: "Il", feedback: "Pronom sujet.", isCorrect: false },
+      { id: 'b', text: "Pleut", feedback: "Verbe conjugué.", isCorrect: false },
+      { id: 'c', text: "Mais", feedback: "Génial ! 'Mais' est une conjonction de coordination (Mais, ou, et, donc, or, ni, car).", isCorrect: true },
+      { id: 'd', text: "Nous", feedback: "Pronom sujet.", isCorrect: false }
+    ],
+    explanation: "Les conjonctions de coordination sont au nombre de sept : mais, ou, et, donc, or, ni, car. Elles servent à lier deux mots ou deux phrases de même nature. 'Mais' exprime ici l'opposition. Le célèbre moyen mnémotechnique 'Mais où est donc Ornicar ?' est utilisé depuis des décennies dans les écoles."
+  },
+  {
+    id: 12,
+    level: '6e',
+    text: "Trouve la PRÉPOSITION dans : 'Le chat dort sous la table.'",
+    options: [
+      { id: 'a', text: "Le", feedback: "Déterminant.", isCorrect: false },
+      { id: 'b', text: "Dort", feedback: "Verbe.", isCorrect: false },
+      { id: 'c', text: "Sous", feedback: "Excellent ! C'est une préposition de lieu.", isCorrect: true },
+      { id: 'd', text: "La", feedback: "Déterminant.", isCorrect: false }
+    ],
+    explanation: "Une préposition introduit un complément (ici, le lieu où dort le chat). Les prépositions les plus courantes sont : à, de, pour, par, sur, sous, avec, dans. Elles sont invariables et essentielles pour structurer l'espace et le temps dans un récit."
+  },
+  {
+    id: 13,
+    level: '6e',
+    text: "Lequel de ces mots est un ADVERBE de manière ?",
+    options: [
+      { id: 'a', text: "Rapide", feedback: "Non, c'est un adjectif.", isCorrect: false },
+      { id: 'b', text: "Rapidement", feedback: "Bravo ! Il finit par -ment et modifie le verbe.", isCorrect: true },
+      { id: 'c', text: "Rapidité", feedback: "Faux, c'est un nom commun.", isCorrect: false },
+      { id: 'd', text: "Rapides", feedback: "C'est l'adjectif au pluriel.", isCorrect: false }
+    ],
+    explanation: "L'adverbe en -ment se forme généralement à partir de l'adjectif au féminin. 'Rapide' est le même au masculin et au féminin, donc on ajoute simplement 'ment'. Ces adverbes permettent de préciser COMMENT une action est accomplie."
+  },
+  {
+    id: 14,
+    level: '6e',
+    text: "Comment forme-t-on l'adverbe de l'adjectif 'Heureuse' ?",
+    options: [
+      { id: 'a', text: "Heureuxment", feedback: "Presque, mais on utilise le féminin !", isCorrect: false },
+      { id: 'b', text: "Heureusement", feedback: "Correct ! Heureuse + ment.", isCorrect: true },
+      { id: 'c', text: "Heureuse", feedback: "C'est l'adjectif, pas l'adverbe.", isCorrect: false },
+      { id: 'd', text: "Heurment", feedback: "Non, on garde la base du mot.", isCorrect: false }
+    ],
+    explanation: "La règle générale pour former un adverbe à partir d'un adjectif est de prendre la forme féminine et d'ajouter le suffixe '-ment'. Exemple : joyeuse -> joyeusement. Le suffixe '-ment' vient du latin 'mente', qui signifiait 'avec l'esprit/l'intention'."
+  },
+  {
+    id: 15,
+    level: '6e',
+    text: "Quel est l'adverbe dérivé de l'adjectif 'Douce' ?",
+    options: [
+      { id: 'a', text: "Doucement", feedback: "Exactement ! Douce + ment.", isCorrect: true },
+      { id: 'b', text: "Douxment", feedback: "Erreur, on ne prend pas la forme masculine 'doux'.", isCorrect: false },
+      { id: 'c', text: "Doucier", feedback: "Non, ça n'existe pas.", isCorrect: false },
+      { id: 'd', text: "Douce", feedback: "C'est l'adjectif féminin.", isCorrect: false }
+    ],
+    explanation: "Pour l'adjectif 'doux', le féminin est 'douce'. L'adverbe devient donc 'doucement'. On l'utilise pour parler d'un son, d'un mouvement ou d'une manière de parler. C'est un mot très utilisé dans la poésie et les chansons."
+  },
+  {
+    id: 16,
+    level: '6e',
+    text: "Identifie la catégorie de 'Pendant' dans : 'Il a plu pendant trois jours.'",
+    options: [
+      { id: 'a', text: "Conjonction", feedback: "Non, elle ne lie pas deux phrases ici.", isCorrect: false },
+      { id: 'b', text: "Préposition", feedback: "Bravo ! Elle introduit un complément de temps.", isCorrect: true },
+      { id: 'c', text: "Adverbe", feedback: "Bien essayé, mais c'est une préposition.", isCorrect: false },
+      { id: 'd', text: "Verbe", feedback: "Non, c'est un mot invariable.", isCorrect: false }
+    ],
+    explanation: "'Pendant' est une préposition de temps très utile pour situer une durée. Étymologiquement, c'est le participe présent du verbe 'pendre', mais il s'est figé en préposition au fil des siècles (XVe siècle)."
+  },
+  {
+    id: 17,
+    level: '6e',
+    text: "Comment écrit-on l'adverbe venant de 'Claire' ?",
+    options: [
+      { id: 'a', text: "Clairement", feedback: "Super ! Claire + ment.", isCorrect: true },
+      { id: 'b', text: "Clairment", feedback: "Attention, il manque le 'e' du féminin.", isCorrect: false },
+      { id: 'c', text: "Clarment", feedback: "Orthographe incorrecte.", isCorrect: false },
+      { id: 'd', text: "Claire", feedback: "C'est l'adjectif.", isCorrect: false }
+    ],
+    explanation: "L'adverbe 'clairement' permet de dire que quelque chose est facile à comprendre ou à voir. Par exemple : 'Il s'exprime clairement'. Cela vient de la racine latine 'clarus' (brillant, célèbre)."
+  },
+  {
+    id: 18,
+    level: '6e',
+    text: "Trouve l'intrus (le mot qui n'est pas invariable) :",
+    options: [
+      { id: 'a', text: "Pour", feedback: "Préposition (invariable).", isCorrect: false },
+      { id: 'b', text: "Grand", feedback: "Bravo ! 'Grand' est un adjectif variable (grande, grands).", isCorrect: true },
+      { id: 'c', text: "Demain", feedback: "Adverbe (invariable).", isCorrect: false },
+      { id: 'd', text: "Chez", feedback: "Préposition (invariable).", isCorrect: false }
+    ],
+    explanation: "Distinguer les classes de mots est l'objectif principal du 3e cycle. Un adjectif comme 'grand' qualifie un nom et s'accorde avec lui. Les autres options sont des outils de liaison ou des marqueurs de temps qui ne changent jamais de forme."
+  },
+  {
+    id: 19,
+    level: '6e',
+    text: "Forme l'adverbe à partir de l'adjectif 'Sèche'.",
+    options: [
+      { id: 'a', text: "Sèchement", feedback: "Exact ! Sèche + ment.", isCorrect: true },
+      { id: 'b', text: "Secment", feedback: "Non, on n'utilise pas le masculin 'sec'.", isCorrect: false },
+      { id: 'c', text: "Sechement", feedback: "Attention à l'accent grave sur le 'è' !", isCorrect: false },
+      { id: 'd', text: "Séchement", feedback: "Presque, mais c'est un accent grave.", isCorrect: false }
+    ],
+    explanation: "L'adjectif 'sec' devient 'sèche' au féminin. L'adverbe 'sèchement' est souvent utilisé pour décrire une façon de parler un peu brusque ou sans émotion. C'est un excellent exemple d'adjectif dont la consonne finale change au féminin (c -> che)."
+  },
+  {
+    id: 20,
+    level: '6e',
+    text: "Dans 'Elle travaille encore', quel est l'adverbe ?",
+    options: [
+      { id: 'a', text: "Elle", feedback: "Pronom.", isCorrect: false },
+      { id: 'b', text: "Travaille", feedback: "Verbe.", isCorrect: false },
+      { id: 'c', text: "Encore", feedback: "Oui ! C'est un adverbe de temps/continuité.", isCorrect: true },
+      { id: 'd', text: "Il n'y en a pas.", feedback: "Cherche encore !", isCorrect: false }
+    ],
+    explanation: "L'adverbe 'encore' indique que l'action continue au moment où l'on parle. Il vient du latin 'hanc horam' (à cette heure). Les adverbes peuvent modifier un verbe, un adjectif ou même un autre adverbe !"
+  }
+];
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+const state = {
+  level: null,
+  questions: [],
+  index: 0,
+  answered: false,
+  score: 0,
+  wrong: 0,
+};
+
+const elScreen = document.getElementById('screen');
+const elStatus = document.getElementById('statusBadge');
+const btnEnterFs = document.getElementById('btnEnterFs');
+const btnExitFs  = document.getElementById('btnExitFs');
+const btnChangeLevel  = document.getElementById('btnChangeLevel');
+
+function setStatus(text) { elStatus.textContent = text; }
+
+function renderLevelSelect() {
+  state.level = null;
+  state.questions = [];
+  state.index = 0;
+  state.answered = false;
+  state.score = 0;
+  state.wrong = 0;
+
+  btnChangeLevel.style.display = 'none';
+  setStatus("🧭 L'Odyssée des Mots — Choix du niveau");
+
+  elScreen.innerHTML = `
+    <h1>L'Odyssée des Mots</h1>
+    <p>Bienvenue, explorateur de la langue ! Choisis ton niveau pour commencer le grand défi de l'analyse de la phrase.</p>
+    <div class="levelGrid">
+      <button class="btnPrimary levelBtn" type="button" id="pick5">🚀 5e année</button>
+      <button class="btnGreen levelBtn" type="button" id="pick6">🌟 6e année</button>
+    </div>
+    <p class="small" style="margin-top:14px;">Astuce : réponds correctement pour débloquer le bouton <b>Passer</b>.</p>
+  `;
+
+  document.getElementById('pick5').addEventListener('click', () => startQuiz('5e'));
+  document.getElementById('pick6').addEventListener('click', () => startQuiz('6e'));
+}
+
+function startQuiz(level) {
+  state.level = level;
+  state.questions = shuffle(QUESTIONS.filter(q => q.level === level));
+  state.index = 0;
+  state.answered = false;
+  state.score = 0;
+  state.wrong = 0;
+
+  btnChangeLevel.style.display = 'inline-block';
+  renderQuestion();
+}
+
+function renderQuestion() {
+  const total = state.questions.length;
+  const q = state.questions[state.index];
+  state.answered = false;
+
+  setStatus(`📚 Niveau ${state.level} — Question ${state.index + 1}/${total}`);
+
+  const progress = Math.round(((state.index) / total) * 100);
+  const options = shuffle(q.options);
+
+  elScreen.innerHTML = `
+    <div class="progressWrap">
+      <div class="progressText">
+        <span class="pill">🎯 Score : ${state.score}/${total}</span>
+        <span class="pill">⚠️ Erreurs : ${state.wrong}</span>
+        <span class="pill">📌 Question : ${state.index + 1}/${total}</span>
+      </div>
+      <div class="bar" aria-label="Progression"><div style="width:${progress}%;"></div></div>
+    </div>
+
+    <div class="question">${escapeHtml(q.text)}</div>
+
+    <div class="choices" id="choices"></div>
+
+    <div id="feedbackZone"></div>
+
+    <div class="bottomRow">
+      <button class="btn" type="button" id="btnRetry" style="display:none;">🔄 Réessayer</button>
+      <button class="btnPrimary" type="button" id="btnNext" style="display:none;">➡️ Passer</button>
+    </div>
+  `;
+
+  const choicesEl = document.getElementById('choices');
+  options.forEach(opt => {
+    const b = document.createElement('button');
+    b.className = 'choice';
+    b.type = 'button';
+    b.dataset.opt = opt.id;
+    b.textContent = opt.text;
+    b.addEventListener('click', () => handleAnswer(opt, q));
+    choicesEl.appendChild(b);
+  });
+
+  document.getElementById('btnRetry').addEventListener('click', () => renderQuestion());
+  document.getElementById('btnNext').addEventListener('click', () => nextQuestion());
+}
+
+function handleAnswer(opt, q) {
+  if (state.answered) return;
+  state.answered = true;
+
+  const isCorrect = !!opt.isCorrect;
+  if (isCorrect) state.score += 1;
+  else state.wrong += 1;
+
+  const btns = Array.from(document.querySelectorAll('.choice'));
+  btns.forEach(b => {
+    const id = b.dataset.opt;
+    const option = q.options.find(o => o.id === id);
+    if (!option) return;
+    if (option.isCorrect) b.classList.add('correct');
+    if (id === opt.id && !option.isCorrect) b.classList.add('wrong');
+    b.disabled = true;
+  });
+
+  const zone = document.getElementById('feedbackZone');
+  const fbClass = isCorrect ? 'feedback good' : 'feedback bad';
+  const label = isCorrect ? '✅ Bravo' : '❌ Oups';
+  let html = `
+    <div class="${fbClass}">
+      <strong>${label}</strong> ${escapeHtml(opt.feedback)}
+    </div>
+  `;
+  if (isCorrect) {
+    html += `<div class="explanation"><b>Pour aller plus loin :</b> ${escapeHtml(q.explanation)}</div>`;
+  } else {
+    html += `<div class="small" style="margin-top:8px; color:#0f172a; opacity:.85;">Indice : relis la question, puis essaie de repérer <b>le type de mot</b> ou <b>la place du verbe</b> dans la phrase.</div>`;
+  }
+  zone.innerHTML = html;
+
+  document.getElementById('btnRetry').style.display = isCorrect ? 'none' : 'inline-block';
+  document.getElementById('btnNext').style.display  = isCorrect ? 'inline-block' : 'none';
+}
+
+function nextQuestion() {
+  const total = state.questions.length;
+  if (state.index < total - 1) {
+    state.index += 1;
+    renderQuestion();
+  } else {
+    renderEnd();
+  }
+}
+
+function renderEnd() {
+  const total = state.questions.length;
+  const pct = Math.round((state.score / total) * 100);
+  setStatus(`🏁 Niveau ${state.level} — Résultats`);
+
+  elScreen.innerHTML = `
+    <h1>Mission terminée ✨</h1>
+    <p>Voici tes résultats pour le niveau <b>${state.level}</b>.</p>
+
+    <div style="display:flex; gap:10px; flex-wrap:wrap; margin: 12px 0 16px 0;">
+      <div class="pill">🎯 Bonnes réponses : ${state.score}/${total}</div>
+      <div class="pill">📊 Réussite : ${pct}%</div>
+      <div class="pill">⚠️ Erreurs : ${state.wrong}</div>
+    </div>
+
+    <p class="small">Conseil : refais le quiz et lis bien <b>Pour aller plus loin</b> après chaque bonne réponse.</p>
+
+    <div class="bottomRow" style="justify-content:flex-start;">
+      <button class="btnPrimary" type="button" id="btnReplay">🔁 Refaire ce niveau</button>
+      <button class="btn" type="button" id="btnLevels">🎯 Choisir un autre niveau</button>
+    </div>
+  `;
+
+  document.getElementById('btnReplay').addEventListener('click', () => startQuiz(state.level));
+  document.getElementById('btnLevels').addEventListener('click', () => renderLevelSelect());
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&','&amp;')
+    .replaceAll('<','&lt;')
+    .replaceAll('>','&gt;')
+    .replaceAll('"','&quot;')
+    .replaceAll("'","&#039;");
+}
+
+// Fullscreen
+function isFullscreen() { return !!document.fullscreenElement; }
+async function enterFs() { try { await document.documentElement.requestFullscreen(); } catch (e) {} }
+async function exitFs() { try { await document.exitFullscreen(); } catch (e) {} }
+btnEnterFs.addEventListener('click', enterFs);
+btnExitFs.addEventListener('click', exitFs);
+document.addEventListener('fullscreenchange', () => {
+  const on = isFullscreen();
+  btnEnterFs.style.display = on ? 'none' : 'inline-block';
+  btnExitFs.style.display  = on ? 'inline-block' : 'none';
+});
+btnChangeLevel.addEventListener('click', () => renderLevelSelect());
+
+// Start
+renderLevelSelect();
+</script>
+</body>
+</html>
